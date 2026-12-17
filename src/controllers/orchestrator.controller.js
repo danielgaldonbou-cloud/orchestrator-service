@@ -21,14 +21,16 @@ async function createExecution(req, res) {
 
     } catch (error) {
 
-        if (error.code === 'NOT_IMPLEMENTED') {
-            return res.status(501).json({
+        console.error(error);
+
+        // 502 o 504 si ha fallado acquisition o prediction
+        if (error.status === 502 || error.status === 504) {
+            return res.status(error.status).json({
                 message: error.message
             });
         }
 
-        console.error(error);
-
+        // 500 si el error es del propio orquestador
         res.status(500).json({
             message: 'Internal server error'
         });
